@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ORBITA-TAB – Overovaci kviz</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:#f4f3ef; --surface:#fff; --navy:#1a2340; --navy-mid:#263354;
+    --accent:#2f6de0; --accent-light:#e8effe;
+    --text:#1a2340; --text-muted:#6b7280; --border:#e2e1dc;
+    --shadow:0 4px 24px rgba(26,35,64,0.09);
+  }
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Sora',sans-serif;background:var(--bg);min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 16px}
+  .topbar{width:100%;max-width:680px;display:flex;align-items:center;gap:12px;margin-bottom:28px}
+  .topbar-logo{font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:500;letter-spacing:.08em;background:var(--navy);color:#fff;padding:5px 12px;border-radius:4px}
+  .topbar-title{font-size:13px;color:var(--text-muted);letter-spacing:.03em}
+  .card{background:var(--surface);border-radius:16px;box-shadow:var(--shadow);width:100%;max-width:680px;overflow:hidden;border:1px solid var(--border)}
+  .card-header{background:var(--navy);padding:28px 36px 24px}
+  .card-header h1{font-size:22px;font-weight:700;color:#fff;line-height:1.25}
+  .card-header p{margin-top:6px;font-size:13.5px;color:rgba(255,255,255,0.6);font-weight:300}
+  .card-body{padding:36px}
+  .progress-wrap{margin-bottom:28px}
+  .progress-label{display:flex;justify-content:space-between;font-size:12px;font-weight:500;letter-spacing:.06em;color:var(--text-muted);text-transform:uppercase;margin-bottom:8px}
+  .progress-bar-bg{height:4px;background:var(--border);border-radius:99px;overflow:hidden}
+  .progress-bar-fill{height:100%;background:var(--accent);border-radius:99px;transition:width .4s cubic-bezier(.4,0,.2,1)}
+  .field{margin-bottom:20px}
+  .field label{display:block;font-size:12px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--text-muted);margin-bottom:7px}
+  .field input{width:100%;padding:12px 16px;border:1.5px solid var(--border);border-radius:10px;font-family:'Sora',sans-serif;font-size:15px;color:var(--text);outline:none;transition:border-color .2s;background:var(--bg)}
+  .field input:focus{border-color:var(--accent);background:#fff}
+  .field input.error{border-color:var(--wrong)}
+  .start-icon{width:56px;height:56px;background:var(--accent-light);border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:28px;margin-bottom:20px}
+  .start-screen h2{font-size:20px;font-weight:700;color:var(--text);margin-bottom:8px}
+  .start-screen p{font-size:14px;color:var(--text-muted);line-height:1.6;margin-bottom:28px}
+  .info-chips{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:28px}
+  .chip{background:var(--accent-light);color:var(--accent);font-size:12.5px;font-weight:600;padding:5px 12px;border-radius:99px;letter-spacing:.02em}
+  .btn{display:inline-flex;align-items:center;gap:8px;padding:13px 26px;border-radius:10px;font-family:'Sora',sans-serif;font-size:15px;font-weight:600;cursor:pointer;border:none;transition:all .18s ease;letter-spacing:.01em}
+  .btn-primary{background:var(--navy);color:#fff}
+  .btn-primary:hover{background:var(--navy-mid);transform:translateY(-1px);box-shadow:0 6px 18px rgba(26,35,64,.2)}
+  .btn-primary:active{transform:translateY(0)}
+  .btn-primary:disabled{opacity:.5;cursor:not-allowed;transform:none;box-shadow:none}
+  .btn-lg{padding:15px 32px;font-size:16px}
+  .btn-full{width:100%;justify-content:center}
+  .q-number{font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:500;letter-spacing:.1em;color:var(--accent);text-transform:uppercase;margin-bottom:10px}
+  .q-text{font-size:18px;font-weight:600;color:var(--text);line-height:1.45;margin-bottom:24px}
+  .options{display:flex;flex-direction:column;gap:10px;margin-bottom:28px}
+  .option-btn{display:flex;align-items:flex-start;gap:14px;padding:14px 18px;border:1.5px solid var(--border);border-radius:12px;cursor:pointer;transition:all .18s ease;background:#fff;font-family:'Sora',sans-serif;font-size:14.5px;color:var(--text);text-align:left;width:100%}
+  .option-btn:hover:not(:disabled){border-color:var(--accent);background:var(--accent-light);transform:translateX(3px)}
+  .option-btn:disabled{cursor:default;transform:none}
+  .opt-letter{flex-shrink:0;width:28px;height:28px;border-radius:8px;background:var(--bg);border:1.5px solid var(--border);display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:600;color:var(--text-muted);transition:all .18s;margin-top:1px}
+  .option-btn:hover:not(:disabled) .opt-letter{background:var(--accent);border-color:var(--accent);color:#fff}
+  .opt-text{padding-top:4px;line-height:1.5}
+  .nav-row{display:flex;justify-content:flex-end;align-items:center;gap:12px}
+  .result-screen{text-align:center;padding:8px 0 24px}
+  .score-ring{width:120px;height:120px;position:relative;margin:0 auto 24px}
+  .score-ring svg{position:absolute;top:0;left:0}
+  .score-ring-inner{position:absolute;top:0;left:0;width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .score-num{font-size:34px;font-weight:700;color:var(--navy);line-height:1}
+  .score-den{font-size:14px;color:var(--text-muted);font-weight:500}
+  .result-screen h2{font-size:22px;color:var(--text);margin-bottom:8px;font-weight:700}
+  .result-sub{font-size:14px;color:var(--text-muted);margin-bottom:28px}
+  .option-btn.selected-only{border-color:var(--accent);background:var(--accent-light)}
+  .option-btn.selected-only .opt-letter{background:var(--accent);border-color:var(--accent);color:#fff}
+  .saving-msg{font-size:13px;color:var(--text-muted);margin-top:16px}
+  @media(max-width:500px){.card-body{padding:24px 20px}.card-header{padding:22px 20px 18px}.q-text{font-size:16px}}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <span class="topbar-logo">ORBITA-TAB</span>
+  <span class="topbar-title">Overovaci kviz &ndash; system ORBITA-TAB</span>
+</div>
+<div class="card">
+  <div class="card-header">
+    <h1>Vedomostny kviz</h1>
+    <p>ORBITA-TAB &middot; Spracovanie dat a generovanie správ</p>
+  </div>
+  <div class="card-body" id="app"></div>
+</div>
+<script>
+const SHEET_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwmkbcUbyT0dZo07_CUS57LqQMct5EuKeybbT4KyWHNvxp2gL2KCpLxki-gASEf2LlUtw/exec?kviz=orbita-tab';
+
+const questions = [
+  { q: "Na akej platforme je postavený systém ORBITA-TAB?", opts: ["Samostatná desktopová aplikácia vyvinutá v jazyku C++.", "Microsoft Excel integrovaný do cloudového riešenia Microsoft 365 a SharePoint.", "Tabuľky Google (Google Sheets) v rámci Google Workspace.", "Databázový systém SQL Server s webovým rozhraním."], correct: 1 },
+  { q: "Akým spôsobom sa odporúča otvárať šablónu ORBITA-TAB?", opts: ["Ako prílohu v e-mailovej správe.", "Cez mobilnú aplikáciu OneDrive.", "Výlučne v online prostredí (v prehliadači).", "Stiahnutím do počítača a otvorením v lokálnom Exceli."], correct: 2 },
+  { q: "Ktorá klávesová skratka slúži na manuálnu aktualizáciu dát v šablóne?", opts: ["Ctrl + Alt + F5", "Ctrl + S", "Shift + F5", "Alt + F4"], correct: 0 },
+  { q: "Čo sa automaticky stane v systéme po zadaní nového IČO pomocou skriptu?", opts: ["Okamžite sa vygeneruje finálna správa v PDF.", "Vymažú sa všetky predchádzajúce komentáre ku grafom.", "Systém automaticky odošle e-mail zamestnávateľovi.", "Zablokuje sa možnosť upravovať grafy."], correct: 1 },
+  { q: "Čo na liste ControlPanel signalizuje červená farba pri kontrolných súčtoch?", opts: ["Nesúlad údajov medzi rôznymi tabuľkami (napr. rozdielny počet zamestnancov).", "Kritickú chybu v Exceli, ktorú musí riešiť administrátor.", "Že v danom sektore klesá priemerný vek zamestnancov.", "Že špecialista ešte nezadal svoje meno."], correct: 0 },
+  { q: "Ktoré pole v hárku Agraf je určené na manuálny zápis odborného komentára špecialistu?", opts: ["Zelené pole", "Modré pole", "Červené pole", "Sivé pole"], correct: 2 },
+  { q: "Prečo majú grafy v hárku Agraf len informatívny charakter?", opts: ["Pretože sa po vygenerovaní správy automaticky vymažú.", "Pretože vizuálne zmeny vykonané v tomto hárku sa neprejavia vo finálnej správe.", "Pretože sú v nízkom rozlíšení.", "Pretože obsahujú testovacie dáta, ktoré nie sú reálne."], correct: 1 },
+  { q: "Aké súbory vytvorí automatizácia (Power Automate) po spustení toku?", opts: ["Len jeden súbor vo formáte PDF.", "Výstupnú správu v PDF a kópiu šablóny v XLSX.", "Komprimovaný archív ZIP so všetkými obrázkami.", "Prezentačný súbor PowerPoint a textový súbor Word."], correct: 1 },
+  { q: "Na čo slúži časová pečiatka v názve vygenerovaných súborov?", opts: ["Informuje zamestnávateľa, kedy má správu zaplatiť.", "Umožňuje opätovné generovanie správy bez prepísania pôvodných verzií.", "Určuje dátum expirácie výstupnej správy.", "Slúži na meranie času, ktorý špecialista strávil pracou."], correct: 1 },
+  { q: "Na akej cloudovej platforme je postavená celá štruktúra systému ORBITA-TAB?", opts: ["SharePoint", "Lokálny server SQL", "Dropbox Business", "Google Drive"], correct: 0 },
+  { q: "Čo musí špecialista urobiť po kliknutí na odkaz Vygenerovať správu?", opts: ["Zadať heslo pre zašifrovanie výsledného PDF súboru.", "Počkať na automatické vytlačenie dokumentu na predvolenej tlačiarni.", "Manuálne nahrať šablónu na server SharePoint.", "V rozhraní Power Automate zvoliť správny sektor a spustiť tok (Run flow)."], correct: 3 }
+];
+
+let current=0,answers=[],selected=null,answered=false,userName='',phase='name';
+const labels=['A','B','C','D'];
+
+function render(){
+  const app=document.getElementById('app');
+  if(phase==='name'){renderName(app);return;}
+  if(phase==='quiz'){renderQuiz(app);return;}
+  if(phase==='result'){renderResult(app);return;}
+}
+
+function renderName(app){
+  app.innerHTML=`<div class="start-screen">
+    <div class="start-icon">&#128203;</div>
+    <h2>Pripravení začať?</h2>
+    <p>Tento kvíz overuje znalosť systému ORBITA-TAB. Otázky sa zobrazujú postupne, správne odpovede nie sú zobrazené.</p>
+    <div class="info-chips"><span class="chip">11 otázok</span><span class="chip">Jedna správna odpoveď</span><span class="chip">Výsledok po dokončení</span></div>
+    <div class="field"><label>Vase meno</label><input type="text" id="nameInput" placeholder="Zadajte meno a priezvisko" autocomplete="name"/></div>
+    <button class="btn btn-primary btn-lg btn-full" id="btnStart">Spustiť kvíz &#8594;</button>
+  </div>`;
+  document.getElementById('btnStart').onclick=()=>{
+    const inp=document.getElementById('nameInput');
+    inp.classList.remove('error');
+    if(!inp.value.trim()){inp.classList.add('error');inp.focus();return;}
+    userName=inp.value.trim();phase='quiz';render();
+  };
+  document.getElementById('nameInput').onkeydown=e=>{if(e.key==='Enter')document.getElementById('btnStart').click();};
+}
+
+function renderQuiz(app){
+  const q=questions[current];
+  const pct=Math.round((current/questions.length)*100);
+  const optsHtml=q.opts.map((o,i)=>{
+    let cls='option-btn';
+    if(answered && i===selected){cls+=' selected-only';}
+    return `<button class="${cls}" ${answered?'disabled':''} data-i="${i}"><span class="opt-letter">${labels[i]}</span><span class="opt-text">${o}</span></button>`;
+  }).join('');
+  app.innerHTML=`
+    <div class="progress-wrap">
+      <div class="progress-label"><span>Otazka ${current+1} z ${questions.length}</span><span>${pct} %</span></div>
+      <div class="progress-bar-bg"><div class="progress-bar-fill" style="width:${pct}%"></div></div>
+    </div>
+    <div class="q-number">Otazka ${String(current+1).padStart(2,'0')}</div>
+    <div class="q-text">${q.q}</div>
+    <div class="options">${optsHtml}</div>
+    <div class="nav-row">
+      <button class="btn btn-primary" id="btnNext" ${!answered?'disabled':''}>${current<questions.length-1?'&#270;alej &#8594;':'Zobraziť výsledky &#10003;'}</button>
+    </div>`;
+  app.querySelectorAll('.option-btn').forEach(btn=>{
+    btn.onclick=()=>{
+      selected=parseInt(btn.dataset.i);
+      document.querySelectorAll('.option-btn').forEach(b=>b.classList.remove('selected-only'));
+      btn.classList.add('selected-only');
+      document.getElementById('btnNext').disabled=false;
+    };
+  });
+  document.getElementById('btnNext').onclick=()=>{
+    if(selected===null)return;
+    answers.push({q:current,sel:selected,correct:questions[current].correct});
+    if(current<questions.length-1){current++;selected=null;answered=false;render();}
+    else{phase='result';render();saveToSheets();}
+  };
+}
+
+function renderResult(app){
+  const score=answers.filter(a=>a.sel===a.correct).length;
+  const pct=Math.round((score/questions.length)*100);
+  const msg=pct===100?'Vyborny vysledok!':pct>=70?'Dobry vysledok!':'Je co zlepsovat.';
+  app.innerHTML=`<div class="result-screen">
+    <div class="score-ring">
+      <svg width="120" height="120" viewBox="0 0 120 120">
+        <circle cx="60" cy="60" r="52" fill="none" stroke="#e2e1dc" stroke-width="8"/>
+        <circle cx="60" cy="60" r="52" fill="none" stroke="#2f6de0" stroke-width="8"
+          stroke-dasharray="327" stroke-dashoffset="${Math.round(327-(pct/100)*327)}"
+          stroke-linecap="round" transform="rotate(-90 60 60)"
+          style="${pct>=80?'stroke:#1b7a4a':pct>=50?'stroke:#2f6de0':'stroke:#b91c1c'}"/>
+      </svg>
+      <div class="score-ring-inner">
+        <div class="score-num">${score}</div>
+        <div class="score-den">z ${questions.length}</div>
+      </div>
+    </div>
+    <h2>${msg}</h2>
+    <p class="result-sub">${userName} &ndash; spravnych odpovedi: ${score} / ${questions.length} (${pct}&nbsp;%)</p>
+    <button class="btn btn-primary btn-lg" id="btnRestart">&#8635; Zopakovať kvíz</button>
+    <p class="saving-msg" id="savingMsg">Ukladám výsledky...</p>
+  </div>`;
+  document.getElementById('btnRestart').onclick=()=>{current=0;answers=[];selected=null;answered=false;phase='name';render();};
+}
+
+function saveToSheets(){
+  const score=answers.filter(a=>a.sel===a.correct).length;
+  const answerCodes=answers.map((a,i)=>(i+1)+':'+labels[a.sel]).join(', ');
+  const now=new Date().toLocaleString('sk-SK');
+  const payload={sheet:'ORBITA-TAB',meno:userName,odpovede:answerCodes,spravne:score,celkovo:questions.length,timestamp:now};
+  fetch(SHEET_SCRIPT_URL,{method:'POST',body:JSON.stringify(payload)})
+    .then(()=>{const el=document.getElementById('savingMsg');if(el)el.textContent='✓ Výsledky boli uložené.';})
+    .catch(()=>{const el=document.getElementById('savingMsg');if(el)el.textContent='✗ Ukladanie zlyhalo.';});
+}
+
+render();
+</script>
+</body>
+</html>
